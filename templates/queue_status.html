@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Queue Status - MediQueue</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="top-header">
+
+        <div class="brand">
+            <div class="brand-icon">🏥</div>
+
+            <div>
+                <div class="brand-name">
+                    Medi<span>Queue</span>
+                </div>
+
+                <div class="brand-tagline">
+                    Smart Hospital Queue Management
+                </div>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/join-queue">Join Queue</a>
+        </nav>
+
+    </header>
+
+
+    <!-- MAIN -->
+    <main class="queue-page">
+
+        <div class="queue-card">
+
+            <!-- TITLE -->
+            <div class="status-label">
+                QUEUE STATUS
+            </div>
+
+            <h1 class="queue-title">
+                Your Queue Token
+            </h1>
+
+
+            <!-- TOKEN -->
+            <div class="token-ticket">
+
+                <div class="token-number">
+                    {{ patient.token }}
+                </div>
+
+            </div>
+
+
+            <!-- DOCTOR / DEPARTMENT -->
+            <div class="doctor-card">
+
+                <div class="doctor-icon">
+                    🩺
+                </div>
+
+                <div class="doctor-info">
+
+                    <h2>
+                        {{ patient.department }}
+                    </h2>
+
+                    <p>
+                        👨‍⚕️ {{ patient.doctor }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- ===================== -->
+            <!-- QUEUE STATUS -->
+            <!-- ===================== -->
+
+            <div
+                id="queue-status"
+                class="status-box
+                {% if patient.status == 'Waiting' %}
+                    waiting-box
+                {% elif patient.status == 'Serving' %}
+                    serving-box
+                {% elif patient.status == 'Completed' %}
+                    completed-box
+                {% endif %}"
+            >
+
+                {% if patient.status == "Waiting" %}
+
+                    <div class="status-icon">
+                        🕐
+                    </div>
+
+                    <h2>
+                        You are in the queue
+                    </h2>
+
+                    <p>
+                        Please wait for your turn.
+                    </p>
+
+                {% elif patient.status == "Serving" %}
+
+                    <div class="status-icon">
+                        📢
+                    </div>
+
+                    <h2>
+                        YOUR TURN!
+                    </h2>
+
+                    <p>
+                        Please proceed to see
+                        <strong>{{ patient.doctor }}</strong>.
+                    </p>
+
+                {% elif patient.status == "Completed" %}
+
+                    <div class="status-icon">
+                        ✓
+                    </div>
+
+                    <h2>
+                        Consultation Completed
+                    </h2>
+
+                    <p>
+                        Your consultation has been completed successfully.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if patient.status == "Waiting" %}
+
+            <div class="queue-details">
+
+                <div class="info-box">
+
+                    <span class="info-label">
+                        👥 People Ahead
+                    </span>
+
+                    <strong id="people-ahead">
+                        {{ people_ahead }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <span class="info-label">
+                        ⏱ Estimated Wait
+                    </span>
+
+                    <strong id="waiting-time">
+                        {{ waiting_time }} min
+                    </strong>
+
+                    {% if prediction_type == "AI" %}
+
+                    <small class="ai-label">
+                        ✨ AI-powered estimate
+                    </small>
+
+                    {% else %}
+
+                    <small class="ai-label">
+                        📊 Based on hospital data
+                    </small>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <p class="refresh-text">
+                🔄 Queue updates automatically
+            </p>
+
+            {% endif %}
+
+            <!-- PATIENT INFORMATION -->
+
+            <div class="patient-card">
+
+                <div class="patient-row">
+
+                    <span>
+                        👤 Patient
+                    </span>
+
+                    <strong>
+                        {{ patient.name }}
+                    </strong>
+
+                </div>
+
+
+                <div class="patient-row">
+
+                    <span>
+                        👨‍⚕️ Doctor
+                    </span>
+
+                    <strong>
+                        {{ patient.doctor }}
+                    </strong>
+
+                </div>
+
+
+                <div class="patient-row">
+
+                    <span>
+                        🏥 Department
+                    </span>
+
+                    <strong>
+                        {{ patient.department }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- BUTTON -->
+
+            <a href="/" class="back-button">
+                ← Back to Home
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            🏥 © 2026 MediQueue —
+            Smart Hospital Queue Management
+        </p>
+
+    </footer>
+<script>
+
+function updateQueueStatus() {
+
+    fetch("/api/queue-status/{{ patient.id }}")
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            if (data.error) {
+                return;
+            }
+
+
+            /* =========================
+               PEOPLE AHEAD
+               ========================= */
+
+            const peopleAhead =
+                document.getElementById("people-ahead");
+
+            if (peopleAhead) {
+
+                peopleAhead.textContent =
+                    data.people_ahead;
+            }
+
+
+            /* =========================
+               WAITING TIME
+               ========================= */
+
+            const waitingTime =
+                document.getElementById("waiting-time");
+
+            if (waitingTime) {
+
+                waitingTime.textContent =
+                    data.waiting_time + " min";
+            }
+
+
+            /* =========================
+               STATUS BOX
+               ========================= */
+
+            const statusBox =
+                document.getElementById("queue-status");
+
+            if (!statusBox) {
+                return;
+            }
+
+
+            if (data.status === "Waiting") {
+
+                statusBox.className =
+                    "status-box waiting-box";
+
+                statusBox.innerHTML = `
+                    <div class="status-icon">
+                        🕐
+                    </div>
+
+                    <h2>
+                        You are in the queue
+                    </h2>
+
+                    <p>
+                        Please wait for your turn.
+                    </p>
+                `;
+
+            }
+
+
+            else if (data.status === "Serving") {
+
+                statusBox.className =
+                    "status-box serving-box";
+
+                statusBox.innerHTML = `
+                    <div class="status-icon">
+                        📢
+                    </div>
+
+                    <h2>
+                        YOUR TURN!
+                    </h2>
+
+                    <p>
+                        Please proceed to see
+                        <strong>{{ patient.doctor }}</strong>.
+                    </p>
+                `;
+
+            }
+
+
+            else if (data.status === "Completed") {
+
+                statusBox.className =
+                    "status-box completed-box";
+
+                statusBox.innerHTML = `
+                    <div class="status-icon">
+                        ✓
+                    </div>
+
+                    <h2>
+                        Consultation Completed
+                    </h2>
+
+                    <p>
+                        Your consultation has been completed successfully.
+                    </p>
+                `;
+
+            }
+
+        })
+
+        .catch(error => {
+            console.log("Queue update error:", error);
+        });
+}
+
+
+/*
+   Check queue every 5 seconds
+*/
+
+setInterval(updateQueueStatus, 5000);
+
+</script>
+</body>
+
+</html>

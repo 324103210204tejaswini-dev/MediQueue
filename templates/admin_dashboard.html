@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - MediQueue</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+<!-- ========================= -->
+<!-- HEADER -->
+<!-- ========================= -->
+
+<header class="top-header">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            🏥
+        </div>
+
+        <div>
+
+            <div class="brand-name">
+                Medi<span>Queue</span>
+            </div>
+
+            <div class="brand-tagline">
+                Smart Hospital Queue Management
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <nav>
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+
+<!-- ========================= -->
+<!-- MAIN -->
+<!-- ========================= -->
+
+<main class="admin-dashboard-page">
+
+    <div class="admin-dashboard">
+
+
+        <!-- ========================= -->
+        <!-- ADMIN HEADER -->
+        <!-- ========================= -->
+
+        <div class="admin-header">
+
+            <div>
+
+                <p class="dashboard-label">
+                    HOSPITAL ADMINISTRATION
+                </p>
+
+                <h1>
+                    Admin Dashboard
+                </h1>
+
+                <p class="admin-subtitle">
+                    Monitor hospital queues, doctors and patient activity.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- STATISTICS -->
+        <!-- ========================= -->
+
+        <div class="admin-stats-grid">
+
+
+            <div class="admin-stat-card">
+
+                <div class="admin-stat-icon blue">
+                    👥
+                </div>
+
+                <div>
+
+                    <small>
+                        Total Patients
+                    </small>
+
+                    <strong>
+                        {{ total_patients }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-stat-card">
+
+                <div class="admin-stat-icon orange">
+                    🕐
+                </div>
+
+                <div>
+
+                    <small>
+                        Waiting
+                    </small>
+
+                    <strong>
+                        {{ waiting_patients }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-stat-card">
+
+                <div class="admin-stat-icon purple">
+                    🩺
+                </div>
+
+                <div>
+
+                    <small>
+                        Currently Serving
+                    </small>
+
+                    <strong>
+                        {{ serving_patients }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-stat-card">
+
+                <div class="admin-stat-icon green">
+                    ✓
+                </div>
+
+                <div>
+
+                    <small>
+                        Completed
+                    </small>
+
+                    <strong>
+                        {{ completed_patients }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-stat-card">
+
+                <div class="admin-stat-icon blue">
+                    ⏱
+                </div>
+
+                <div>
+
+                    <small>
+                        Average Waiting
+                    </small>
+
+                    <strong>
+                        {{ average_wait_time }} min
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-stat-card">
+
+                <div class="admin-stat-icon green">
+                    🕒
+                </div>
+
+                <div>
+
+                    <small>
+                        Average Consultation
+                    </small>
+
+                    <strong>
+                        {{ average_consultation_time }} min
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- DEPARTMENT ANALYTICS -->
+        <!-- ========================= -->
+
+        <section class="admin-section">
+
+            <div class="admin-section-header">
+
+                <div>
+
+                    <h2>
+                        📊 Patients by Department
+                    </h2>
+
+                    <p>
+                        Overview of patient distribution across departments.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="chart-container">
+
+                <canvas id="departmentChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================= -->
+        <!-- DOCTORS -->
+        <!-- ========================= -->
+
+        <section class="admin-section">
+
+            <div class="admin-section-header">
+
+                <div>
+
+                    <h2>
+                        👨‍⚕️ Doctors
+                    </h2>
+
+                    <p>
+                        Doctors currently registered in MediQueue.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Doctor Name
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for doctor in doctors %}
+
+                        <tr>
+
+                            <td>
+                                👨‍⚕️ {{ doctor.name }}
+                            </td>
+
+                            <td>
+                                {{ doctor.department }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ADD DOCTOR -->
+
+            <div class="add-doctor-card">
+
+                <div>
+
+                    <h2>
+                        ➕ Add Doctor
+                    </h2>
+
+                    <p>
+                        Register a new doctor in the hospital system.
+                    </p>
+
+                </div>
+
+
+                <form action="/add-doctor"
+                      method="POST"
+                      class="add-doctor-form">
+
+
+                    <div class="form-group">
+
+                        <label for="doctor_name">
+                            Doctor Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="doctor_name"
+                            name="name"
+                            placeholder="Enter doctor name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="doctor_department">
+                            Department
+                        </label>
+
+                        <select
+                            id="doctor_department"
+                            name="department"
+                            required
+                        >
+
+                            <option value="">
+                                Select Department
+                            </option>
+
+                            <option value="General Medicine">
+                                General Medicine
+                            </option>
+
+                            <option value="Cardiology">
+                                Cardiology
+                            </option>
+
+                            <option value="Orthopedics">
+                                Orthopedics
+                            </option>
+
+                            <option value="Pediatrics">
+                                Pediatrics
+                            </option>
+
+                            <option value="ENT">
+                                ENT
+                            </option>
+
+                            <option value="Pharmacy">
+                                Pharmacy
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="admin-add-button"
+                    >
+                        Add Doctor
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================= -->
+        <!-- PATIENTS -->
+        <!-- ========================= -->
+
+        <section class="admin-section">
+
+            <div class="admin-section-header">
+
+                <div>
+
+                    <h2>
+                        👥 Patient Records
+                    </h2>
+
+                    <p>
+                        Current and completed patient queue records.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Token
+                            </th>
+
+                            <th>
+                                Patient
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Doctor
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for patient in patients %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong class="admin-token">
+                                    {{ patient.token }}
+                                </strong>
+
+                            </td>
+
+                            <td>
+                                {{ patient.name }}
+                            </td>
+
+                            <td>
+                                {{ patient.department }}
+                            </td>
+
+                            <td>
+                                {{ patient.doctor }}
+                            </td>
+
+                            <td>
+
+                                {% if patient.status == "Waiting" %}
+
+                                <span class="admin-status waiting">
+                                    Waiting
+                                </span>
+
+                                {% elif patient.status == "Serving" %}
+
+                                <span class="admin-status serving">
+                                    Serving
+                                </span>
+
+                                {% elif patient.status == "Completed" %}
+
+                                <span class="admin-status completed">
+                                    Completed
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+    </div>
+
+</main>
+
+
+<!-- ========================= -->
+<!-- FOOTER -->
+<!-- ========================= -->
+
+<footer>
+
+    <p>
+        © 2026 MediQueue —
+        Smart Hospital Queue Management
+    </p>
+
+</footer>
+
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+fetch("/api/department-stats")
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        const departmentLabels = data.map(
+            item => item.department
+        );
+
+        const departmentCounts = data.map(
+            item => item.total
+        );
+
+        const ctx =
+            document.getElementById("departmentChart");
+
+
+        new Chart(ctx, {
+
+            type: "bar",
+
+            data: {
+
+                labels: departmentLabels,
+
+                datasets: [{
+
+                    label: "Number of Patients",
+
+                    data: departmentCounts
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            stepSize: 1
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    })
+
+    .catch(error => {
+
+        console.error(
+            "Error loading department statistics:",
+            error
+        );
+
+    });
+
+</script>
+
+
+</body>
+
+</html>

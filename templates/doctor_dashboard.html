@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Doctor Dashboard - MediQueue</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="top-header">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            🏥
+        </div>
+
+        <div>
+            <div class="brand-name">
+                Medi<span>Queue</span>
+            </div>
+
+            <div class="brand-tagline">
+                Smart Hospital Queue Management
+            </div>
+        </div>
+
+    </div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/join-queue">Join Queue</a>
+    </nav>
+
+</header>
+
+
+<main class="doctor-dashboard-page">
+
+    <div class="doctor-dashboard">
+
+
+        <!-- ========================= -->
+        <!-- DOCTOR HEADER -->
+        <!-- ========================= -->
+
+        <div class="doctor-header">
+
+            <div>
+
+                <p class="dashboard-label">
+                    DOCTOR DASHBOARD
+                </p>
+
+                <h1>
+                    👨‍⚕️ {{ doctor }}
+                </h1>
+
+                <p class="department-name">
+                    {{ department }}
+                </p>
+
+            </div>
+
+            <a href="/doctor-logout"
+               class="logout-button">
+                Logout
+            </a>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- QUEUE SUMMARY -->
+        <!-- ========================= -->
+
+        <div class="queue-summary">
+
+            <div class="summary-card">
+
+                <span class="summary-icon">
+                    👥
+                </span>
+
+                <div>
+                    <small>
+                        Waiting Patients
+                    </small>
+
+                    <strong>
+                        {{ waiting_patients|length }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <span class="summary-icon">
+                    🩺
+                </span>
+
+                <div>
+
+                    <small>
+                        Current Patient
+                    </small>
+
+                    <strong>
+
+                        {% if current_patient %}
+                            {{ current_patient.token }}
+                        {% else %}
+                            None
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- CURRENT PATIENT -->
+        <!-- ========================= -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <h2>
+                    🩺 Current Patient
+                </h2>
+
+            </div>
+
+
+            {% if current_patient %}
+
+            <div class="current-patient-card">
+
+                <div class="patient-token">
+                    {{ current_patient.token }}
+                </div>
+
+                <div class="current-patient-info">
+
+                    <h2>
+                        {{ current_patient.name }}
+                    </h2>
+
+                    <p>
+                        🏥 {{ current_patient.department }}
+                    </p>
+
+                    <span class="serving-badge">
+                        ● Currently Serving
+                    </span>
+
+                </div>
+
+
+                <form method="POST"
+                      action="/complete-patient">
+
+                    <input type="hidden"
+                           name="patient_id"
+                           value="{{ current_patient.id }}">
+
+                    <input type="hidden"
+                           name="doctor"
+                           value="{{ doctor }}">
+
+                    <button type="submit"
+                            class="complete-button">
+
+                        ✓ Complete Patient
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <div class="no-current-patient">
+
+                <div>
+                    🕐
+                </div>
+
+                <h3>
+                    No patient is currently being served
+                </h3>
+
+                <p>
+                    Select the next patient from the waiting queue.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- ========================= -->
+        <!-- WAITING QUEUE -->
+        <!-- ========================= -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <h2>
+                    🕐 Waiting Queue
+                </h2>
+
+                {% if waiting_patients %}
+
+                <span class="queue-count">
+                    {{ waiting_patients|length }} waiting
+                </span>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if waiting_patients %}
+
+            <div class="queue-table-container">
+
+                <table class="doctor-queue-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Position
+                            </th>
+
+                            <th>
+                                Token
+                            </th>
+
+                            <th>
+                                Patient
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for patient in waiting_patients %}
+
+                        <tr>
+
+                            <td>
+
+                                <span class="position-number">
+                                    {{ loop.index }}
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <strong class="table-token">
+                                    {{ patient.token }}
+                                </strong>
+
+                            </td>
+
+                            <td>
+                                {{ patient.name }}
+                            </td>
+
+                            <td>
+                                {{ patient.department }}
+                            </td>
+
+                            <td>
+
+                                <span class="waiting-badge">
+                                    Waiting
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- CALL NEXT -->
+
+            {% if not current_patient %}
+
+            <form method="POST"
+                  action="/call-next"
+                  class="call-next-form">
+
+                <button type="submit"
+                        class="call-next-button">
+
+                    📢 Call Next Patient
+
+                </button>
+
+            </form>
+
+            {% endif %}
+
+
+            {% else %}
+
+            <div class="empty-queue">
+
+                <div>
+                    🎉
+                </div>
+
+                <h3>
+                    No patients are waiting
+                </h3>
+
+                <p>
+                    The queue is currently empty.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+    </div>
+
+</main>
+
+
+<footer>
+
+    <p>
+        © 2026 MediQueue — Smart Hospital Queue Management
+    </p>
+
+</footer>
+
+
+</body>
+
+</html>

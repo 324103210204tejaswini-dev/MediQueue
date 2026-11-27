@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Join Queue - MediQueue</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <div class="logo">🏥 MediQueue</div>
+
+    <nav>
+        <a href="/">Home</a>
+    </nav>
+
+</header>
+
+
+<main>
+
+    <div class="queue-container">
+
+
+        <div class="queue-header">
+
+            <h1>Join Hospital Queue</h1>
+
+            <p>
+                Select your department and doctor
+                to get your digital token.
+            </p>
+
+        </div>
+
+
+        <form action="/generate-token" method="POST">
+
+
+            <!-- Patient Name -->
+
+            <div class="form-group">
+
+                <label for="patient_name">
+                    Patient Name
+                </label>
+
+                <input
+                    type="text"
+                    id="patient_name"
+                    name="patient_name"
+                    placeholder="Enter patient name"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Department -->
+
+            <div class="form-group">
+
+                <label for="department">
+                    Department
+                </label>
+
+                <select name="department" id="department" required>
+                    <option value="">Select Department</option>
+                </select>
+
+            </div>
+
+
+            <!-- Doctor -->
+
+            <div class="form-group">
+
+                <label for="doctor">
+                    Doctor
+                </label>
+
+                <select
+                    name="doctor"
+                    id="doctor"
+                    required
+                >
+
+                    <option value="">
+                        Select Department First
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Submit -->
+
+            <button
+                type="submit"
+                class="primary-btn generate-btn"
+            >
+
+                🎫 Generate Token
+
+            </button>
+
+
+        </form>
+
+
+    </div>
+
+</main>
+
+
+<footer>
+
+    <p>
+        © 2026 MediQueue — Smart Hospital Queue Management
+    </p>
+
+</footer>
+
+
+<script>
+
+fetch("/api/departments")
+    .then(response => response.json())
+    .then(departments => {
+
+        const departmentSelect =
+            document.getElementById("department");
+
+        departments.forEach(function(department) {
+
+            const option =
+                document.createElement("option");
+
+            option.value = department.name;
+            option.textContent = department.name;
+
+            departmentSelect.appendChild(option);
+        });
+    })
+    .catch(error => {
+        console.error("Error loading departments:", error);
+    });
+
+
+fetch("/api/doctors")
+    .then(response => response.json())
+    .then(doctors => {
+
+        const departmentSelect =
+            document.getElementById("department");
+
+        const doctorSelect =
+            document.getElementById("doctor");
+
+        departmentSelect.addEventListener("change", function() {
+
+            const selectedDepartment = this.value;
+
+            doctorSelect.innerHTML =
+                '<option value="">Select Doctor</option>';
+
+            doctors
+                .filter(doctor =>
+                    doctor.department === selectedDepartment
+                )
+                .forEach(function(doctor) {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = doctor.name;
+                    option.textContent = doctor.name;
+
+                    doctorSelect.appendChild(option);
+                });
+        });
+    })
+    .catch(error => {
+        console.error("Error loading doctors:", error);
+    });
+
+</script>
+
+
+</body>
+
+</html>

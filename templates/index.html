@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Queue - Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">🏥 MediQueue</div>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+            <button class="login-btn">Login</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+
+            <div class="hero-text">
+                <p class="welcome">WELCOME TO MEDIQUEUE</p>
+
+                <h1>
+                    Smart Healthcare,<br>
+                    <span>Less Waiting.</span>
+                </h1>
+
+                <p class="description">
+                    Manage your hospital visit easily. Join a queue,
+                    track your position and know your estimated waiting
+                    time — all from your phone.
+                </p>
+
+                <div class="buttons">
+                    <a href="/join-queue" class="primary-btn">Join Queue</a>
+                    <button class="secondary-btn">Check Queue Status</button>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <div class="card-icon">🩺</div>
+
+                <h2>Your Queue, Simplified</h2>
+
+                <div class="queue-info">
+                    <div>
+                        <small>Current Token</small>
+                        <strong>A024</strong>
+                    </div>
+
+                    <div>
+                        <small>People Waiting</small>
+                        <strong>8</strong>
+                    </div>
+                </div>
+
+                <div class="wait-time">
+                    <small>Estimated Waiting Time</small>
+                    <strong>24 min</strong>
+                </div>
+
+                <div class="status">
+                    ● Queue is moving
+                </div>
+            </div>
+
+        </section>
+
+        <section class="features">
+
+            <div class="feature">
+                <div>🎫</div>
+                <h3>Digital Token</h3>
+                <p>Get your queue token without standing in a physical line.</p>
+            </div>
+
+            <div class="feature">
+                <div>📊</div>
+                <h3>Track Your Queue</h3>
+                <p>Know your position and see how the queue is progressing.</p>
+            </div>
+
+            <div class="feature">
+                <div>🔔</div>
+                <h3>Smart Alerts</h3>
+                <p>Get notified when your turn is approaching.</p>
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 MediQueue — Smart Hospital Queue Management</p>
+    </footer>
+
+</body>
+</html>
