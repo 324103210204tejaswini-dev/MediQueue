@@ -1601,8 +1601,9 @@ footer {
         grid-template-columns: 1fr;
     }
 
-    nav a {
-        display: none;
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     h1 {
@@ -1689,5 +1690,105 @@ footer {
 
     .admin-section {
         padding: 18px;
+    }
+}
+
+
+/* =========================================
+   HOMEPAGE NAVIGATION AND CONTENT SECTIONS
+   ========================================= */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+.navbar {
+    width: 100%;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.nav-links a:hover {
+    color: #1976b9;
+}
+
+.nav-links .login-btn {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 10px;
+    background: #1769aa;
+    color: white;
+}
+
+.nav-links .login-btn:hover {
+    background: #125a91;
+    color: white;
+}
+
+.content-section {
+    padding: 70px 10%;
+    text-align: center;
+    background: #f4f8fc;
+}
+
+.content-section h2 {
+    color: #174675;
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.content-section p {
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+/* Responsive navigation and homepage */
+@media (max-width: 800px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 550px) {
+    header {
+        padding: 15px 5%;
+    }
+
+    .navbar {
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .nav-links {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 16px;
+    }
+
+    .content-section {
+        padding: 45px 6%;
     }
 }

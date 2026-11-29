@@ -13,7 +13,8 @@ def get_db_connection():
         host=os.getenv("DB_HOST"),
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
+        database=os.getenv("DB_NAME"),
+        cursorclass=pymysql.cursors.DictCursor
     )
 
 
@@ -55,7 +56,7 @@ def doctor_login():
         password = request.form["password"]
 
         connection = get_db_connection()
-        cursor = connection.cursor()
+        cursor = connection.cursor(pymysql.cursors.DictCursor)
 
         cursor.execute(
             """
@@ -91,9 +92,7 @@ def doctor_login():
             session["role"] = user["role"]
             session["doctor_id"] = user["doctor_id"]
 
-            return redirect(
-                url_for("doctor_dashboard")
-            )
+            return redirect(url_for("doctor_dashboard"))
 
         return render_template(
             "doctor_login.html",
@@ -203,23 +202,25 @@ def generate_token():
         url_for("queue_status", patient_id=patient_id)
     )
 
+@app.route('/login')
+def login():
+    return render_template('login.html')
 @app.route("/doctor-dashboard")
+
 def doctor_dashboard():
 
-    # User must be logged in
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    # Only doctors can access this dashboard
     if session.get("role") != "doctor":
         return "Access Denied", 403
 
     doctor_id = session.get("doctor_id")
 
     connection = get_db_connection()
-    cursor = connection.cursor()
+    cursor = connection.cursor(pymysql.cursors.DictCursor)
 
-    # Get the logged-in doctor's details
+    # Get doctor's details
     cursor.execute(
         """
         SELECT *
@@ -276,7 +277,7 @@ def doctor_dashboard():
         current_patient=current_patient,
         waiting_patients=waiting_patients
     )
-
+    
 @app.route("/admin-dashboard")
 def admin_dashboard():
 
@@ -289,7 +290,7 @@ def admin_dashboard():
         return "Access Denied", 403
 
     connection = get_db_connection()
-    cursor = connection.cursor()
+    cursor = connection.cursor(pymysql.cursors.DictCursor)
 
     # Get all doctors
     cursor.execute(
@@ -764,9 +765,13 @@ def admin_login():
             session["admin_id"] = admin["id"]
             session["admin_name"] = admin["name"]
 
-            return redirect(
-                url_for("admin_dashboard")
-            )
+            # Set common login session variables
+            session["user_id"] = admin["id"]
+            session["username"] = admin["username"]
+            session["role"] = "admin"
+            session["doctor_id"] = None
+
+            return redirect(url_for("admin_dashboard"))
 
         return render_template(
             "admin_login.html",
@@ -1014,9 +1019,6 @@ def get_departments():
 
     return jsonify(departments)
 
-@app.route("/login")
-def login():
-    return render_template("login.html")
 @app.route("/login", methods=["POST"])
 def login_user():
 
@@ -1087,4 +1089,4 @@ def department_stats_api():
     return jsonify(stats)
 
 if __name__ == "__main__":
-    app.run(debug=False, use_reloader=False)
+    app.run(debug=True)
